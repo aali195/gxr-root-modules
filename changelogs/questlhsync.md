@@ -1,5 +1,10 @@
 # QuestLHSync for Galaxy XR
 
+## 1.30.1
+
+- Repackaged with the maintained-by author and updated module description.
+- Documentation cleanup; no runtime behavior changes from 1.30.0.
+
 ## 1.30.0
 
 - Validated on SM-I610 firmware I610UEU2AZF3 with the 1.30-gxr-oh driver:
