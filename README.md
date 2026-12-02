@@ -25,27 +25,8 @@ anything automatically.
 <!-- modules:start -->
 | Module | Channel | Version | Description |
 | --- | --- | --- | --- |
-| [QuestLHSync for Galaxy XR](modules/questlhsync/README.md) | experimental | 1.30.0 | Galaxy XR tracking cameras to the QuestLHSync SteamVR driver: lhsight-gxr is a QVR camera client of its own (no Frida), with this unit's factory OpenPX calibration, serving bright-spot positions on the local network (TCP 47280, discovery UDP 47281). KernelSU-GXR; SM-I610. Installs disabled; Action reports state. |
+| [QuestLHSync for Galaxy XR](modules/questlhsync/README.md) | experimental | 1.30.0 | Galaxy XR tracking cameras to the QuestLHSync SteamVR driver: lhsight-gxr is a QVR camera client of its own (no Frida), with this unit's factory OpenPX calibration, serving bright-spot positions on the local network (TCP 47280, discovery UDP 47281). KernelSU-GXR; SM-I610. Installs disabled; Action reports state. My personal more strict version of the the original module (see acknowledgements).|
 <!-- modules:end -->
-
-## How updates work
-
-The Manager reads `modules.json` and `modules-experimental.json` from the
-default branch, then each module's `updateJson`:
-
-```text
-version, versionCode, zipUrl, sha256
-```
-
-A higher `versionCode` is offered as an update. Release tags are only a GitHub
-release identifier and are not used by the Manager.
-
-Each module is released independently at `<slug>/v<version>`:
-
-```text
-git tag my-feature/v0.1.0
-git push origin my-feature/v0.1.0
-```
 
 ## Safety
 
@@ -77,16 +58,22 @@ For module design and safety rules, read `docs/gxr-root-modules/README.md`,
 then `packaging.md`, `lifecycle.md` and `checklist.md`. A module appears in a
 catalogue only after its first release feed exists.
 
-### Release
+### Release and updates
+
+The Manager reads `modules.json` / `modules-experimental.json`, then each
+module's `updateJson` (`version`, `versionCode`, `zipUrl`, `sha256`). A higher
+`versionCode` is offered as an update.
+
+Tagging a module runs the release workflow, which builds and verifies the ZIP,
+publishes the GitHub release, writes `updates/<slug>.json`, and regenerates the
+catalogues:
 
 ```sh
-git tag my-feature/v0.1.0
-git push origin my-feature/v0.1.0
+git tag <slug>/v<version>
+git push origin <slug>/v<version>
 ```
 
-The release workflow builds that module, creates a draft GitHub release,
-uploads the ZIP and SHA-256 sidecar, verifies the downloaded asset, publishes
-the release, then writes the feed and regenerates the catalogues.
+Release tags only identify GitHub releases; the Manager uses the feed.
 
 ## Repository layout
 
