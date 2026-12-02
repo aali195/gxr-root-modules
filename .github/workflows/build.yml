@@ -166,7 +166,7 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --draft=false \
             --prerelease=false \
-            --latest=false
+            --latest
 
       - name: Write feed and regenerate catalogues
         env:
