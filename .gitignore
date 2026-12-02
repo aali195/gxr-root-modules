@@ -1,0 +1,36 @@
+references/
+
+# Build output
+dist/
+build/
+*.zip
+*.zip.sha256
+*.so
+*.apk
+
+# Generated module payloads
+**/module/SHA256SUMS
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Private build inputs and signing material
+.inputs/
+*.jks
+*.keystore
+*.pem
+*.key
+
+# Local logs and state
+*.log
+.DS_Store
+Thumbs.db
+
+# Obsidian editor-local state
+.obsidian/
