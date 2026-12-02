@@ -1,0 +1,7 @@
+id=gxr_questlhsync
+name=QuestLHSync for Galaxy XR
+version=1.30.0
+versionCode=1300000
+author=QuestLHSync contributors
+description=Galaxy XR tracking cameras to the QuestLHSync SteamVR driver: lhsight-gxr is a QVR camera client of its own (no Frida), with this unit's factory OpenPX calibration, serving bright-spot positions on the local network (TCP 47280, discovery UDP 47281). KernelSU-GXR; SM-I610. Installs disabled; Action reports state.
+updateJson=https://raw.githubusercontent.com/aali195/gxr-root-modules/main/updates/questlhsync.json
