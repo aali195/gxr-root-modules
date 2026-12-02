@@ -4,7 +4,8 @@ Strict GXR KernelSU module for the Samsung Galaxy XR (SM-I610). It runs
 `lhsight-gxr`, a QVR camera client of its own (no Frida), and `lhsyncd`, which
 serves the tracking cameras' view of the SteamVR base stations' laser flashes
 on the local network (TCP 47280, discovery UDP 47281) to the QuestLHSync
-SteamVR driver.
+SteamVR driver. Includes personal changes from my fork of the original
+project.
 
 ## Install
 
