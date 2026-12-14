@@ -18,14 +18,14 @@
 - [ ] All scripts use `MODDIR=${0%/*}`, LF line endings and absolute Android tool paths where needed.
 - [ ] `SHA256SUMS` covers every shipped file except `disable` and itself.
 - [ ] No `system/`, `payload/`, early-boot scripts, symlinks, secrets or build output.
-- [ ] `bin/*` is arm64 and executable; `webroot/index.html` exists if `webroot/` is used.
+- [ ] `bin/*` is arm64 and executable. `webroot/index.html` exists if `webroot/` is used.
 - [ ] `python -m tools.build <slug>` and `python -m tools.check` pass.
 
 ## Device test
 
 - [ ] Package installs disabled.
 - [ ] Enabling and soft restart start the expected service.
-- [ ] Action reports the real state, not just the preference.
+- [ ] Action reports the real running state rather than the enable checkbox alone.
 - [ ] `action.sh off` restores stock and leaves no process or state behind.
 - [ ] A reboot behaves as documented.
 - [ ] An apply failure fails closed and records the cause.
@@ -34,8 +34,11 @@
 
 - [ ] `version` matches the changelog heading and `versionCode` is incremented.
 - [ ] `changelogs/<slug>.md` has a `## <version>` section.
-- [ ] `git tag <slug>/v<version>` and push.
-- [ ] The workflow publishes the release, verifies the asset and writes the feed.
+- [ ] Create and push the release tag:
+      `git tag <slug>/v<version>`, then `git push origin <slug>/v<version>`.
+- [ ] A new version's feed is not committed before its release. The workflow
+      writes it from the verified asset.
+- [ ] The workflow builds, verifies and publishes the release and writes the feed.
 - [ ] The module appears in the expected catalogue after the first release.
 
 ## Recovery

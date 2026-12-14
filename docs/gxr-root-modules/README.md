@@ -1,14 +1,15 @@
 # GXR Module Development Reference
 
-Short reference for KernelSU GXR modules on the Samsung Galaxy XR (SM-I610).
-The working example is `modules/questlhsync`; copy it instead of starting from
-scratch.
+Reference for KernelSU GXR modules on the Galaxy XR (SM-I610). Working examples:
 
-Read in this order:
+- `modules/headtracking-auto`: a settings change with a WebUI.
+- `modules/questlhsync`: native payloads and a long-running daemon.
 
-1. [packaging.md](packaging.md) - files, metadata, checksums and release.
-2. [lifecycle.md](lifecycle.md) - stages, Action, restore and state.
-3. [checklist.md](checklist.md) - build, deploy, release and recovery.
+Read these in order:
+
+1. [packaging.md](packaging.md): files, metadata, checksums and release.
+2. [lifecycle.md](lifecycle.md): stages, Action contract, restore and state.
+3. [checklist.md](checklist.md): build, device test, release and recovery.
 
 ## Baseline
 
@@ -23,16 +24,16 @@ Read in this order:
 | SELinux | Enforcing |
 
 Firmware-specific offsets, library hashes and ABI assumptions do not transfer.
-Record exactly what you validated.
+Record what you validated.
 
 ## Scope
 
-- Galaxy XR and KernelSU GXR only; no Magisk, standard KernelSU or other devices.
+- Galaxy XR and KernelSU GXR only.
 - **Strict** means the reviewed-installer package contract used by Sources.
-- **Loose** means a normal KernelSU module without that contract.
-- This tree is documentation only; it is not an installable module.
+  **Loose** means a normal KernelSU module without it.
+- This tree is documentation only.
 
-## Pick the mechanism
+## Choose the mechanism
 
 | Change | Use |
 | --- | --- |
@@ -55,13 +56,9 @@ Rules of thumb:
 - Prefer a bind-mounted patched copy over editing a stock library.
 - Prefer `service.sh` over `post-fs-data` unless timing requires otherwise.
 - Prefer events over polling.
-- Do not add a WebUI until the headless behavior and restore path are proven.
+- Add a WebUI only after the headless behavior and restore path work.
 - If a feature seems to need a kernel hook, check userspace first.
 
-## Reference repositories
+## Reference projects
 
-- [4uva4ek/galaxyxr-modules](https://github.com/4uva4ek/galaxyxr-modules) - strict modules, ptrace, properties and updates.
-- [BlueScorpioVR/galaxyxr-modules](https://github.com/BlueScorpioVR/galaxyxr-modules) - Frida, USB, input and event daemons.
-- [BreadDoesStuff/galaxy-xr-modules](https://github.com/BreadDoesStuff/galaxy-xr-modules) - simple modules, hardware control and WebUI.
-- [compdoge/gxr-ksu-modules](https://github.com/compdoge/gxr-ksu-modules) - catalogue layout, WebUI and debugfs control.
-- [4uva4ek/KernelSU-GXR](https://github.com/4uva4ek/KernelSU-GXR) - Manager, `ksud` and restart coordination.
+See [Acknowledgements](../../README.md#acknowledgements) in the root README.

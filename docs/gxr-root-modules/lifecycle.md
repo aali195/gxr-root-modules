@@ -4,7 +4,7 @@
 
 | Stage | Script | Blocking | Use |
 | --- | --- | --- | --- |
-| Install | `customize.sh` | yes | Installer checks; strict modules abort it |
+| Install | `customize.sh` | yes | Installer checks. Strict modules abort the install. |
 | Late-load / early boot | `late-load.sh` or `post-fs-data.sh` | yes | Properties, mounts, configfs |
 | Late-start service | `service.sh` | no | Start workers, daemons and supervisors |
 | Boot complete | `boot-completed.sh` | no | One-shot work after Android is usable |
@@ -12,13 +12,13 @@
 | Installer verbs | `auto.sh` | no | `resume`, `enable`, `disable`, `status` |
 | Removal | `uninstall.sh` | yes | Restore that needs no Android services |
 
-On this headset root is late-loaded:
+On this headset, root is late-loaded:
 
 - `post-fs-data.sh` and `post-fs-data.d/` are replaced by the late-load stage.
 - `initrc/` injection is unavailable.
 - `service.sh`, `boot-completed.sh`, `system.prop` and mounts still work.
 - `KSU_LATE_LOAD=1` is set.
-- A full reboot or the Manager soft restart is usually the trigger; root may not
+- A full reboot or the Manager soft restart is usually the trigger. Root may not
   be available during a normal boot.
 
 Use a coordinated restart only when the change must exist while Android is
@@ -29,7 +29,7 @@ stopped.
 | Class | Survives | Rollback |
 | --- | --- | --- |
 | Volatile / runtime | Target process lifetime | Restore, process exit, reboot |
-| Boot-scoped | Until reboot; reapplied while enabled | Unmount/restore, disable, reboot |
+| Boot-scoped | Until reboot, reapplied while enabled | Unmount/restore, disable, reboot |
 | On-disk persistent | Reboot and usually disable | Explicit `action.sh off` / restore |
 | On-demand | Only the action taken | Reverse action or reboot |
 | Coordinated | Prepared between Android stop/start | Started/abort hook |
@@ -80,18 +80,18 @@ identify target and version
 
 - Verify exact firmware, library hashes, process identity and mapping first.
 - Never write original APKs, libraries, partitions or firmware.
-- If another module owns the same resource, report it; do not silently take over.
+- If another module owns the same resource, report it. Do not silently take over.
 - On an unrecoverable error, write `disable` and stop retrying in the same boot.
 - Do not auto-retry an interrupted transaction without inspecting the pending
   marker.
-- A cold boot clears stale volatile guards; a soft restart does not.
+- A cold boot clears stale volatile guards. A soft restart does not.
 
 ## Soft restart vs full reboot
 
 | Action | RAM patch | Bind mount | Property | Settings/package |
 | --- | --- | --- | --- | --- |
-| Soft restart | Lost; may reapply | Recreated | Reset and reapplied | Unchanged |
-| Full reboot | Lost; may reapply | Lost | Lost | Unchanged |
+| Soft restart | Lost, may reapply | Recreated | Reset and reapplied | Unchanged |
+| Full reboot | Lost, may reapply | Lost | Lost | Unchanged |
 | Disable checkbox | Worker must restore | Worker must unmount | No automatic undo | No automatic undo |
 | `action.sh off` | Explicit restore | Explicit unmount | Explicit restore | Explicit restore |
 
@@ -99,8 +99,8 @@ identify target and version
 
 ## Recovery
 
-- `action.sh off` is the first recovery step for a running module.
+- `action.sh off` is the first recovery step while Android is running.
 - `uninstall.sh` restores what it can before Android services start.
-- Keep a recovery path that works without Android: uninstall, `action.sh off`,
-  or a full power cycle.
+- Keep a recovery path that does not depend on Android services: uninstall, or
+  a full power cycle for volatile state.
 - Do not delete the module directory before stopping its processes.

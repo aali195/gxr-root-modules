@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # The boot worker: waits for Android, keeps lhsyncd running while the module is
 # enabled, and removes the volatile state when it is disabled or removed.
-# Started detached by auto.sh; service.sh returns as soon as it is up.
+# Started detached by auto.sh. service.sh returns as soon as it is up.
 set -u
 MODDIR=${0%/*}
 [ -d "$MODDIR" ] || MODDIR=.
@@ -22,7 +22,7 @@ trap 'cleanup; exit 1' INT TERM
 [ -f "$MODDIR/disable" ] && { cleanup; exit 0; }
 [ -f "$MODDIR/remove" ] && { cleanup; exit 0; }
 
-# Enabling can happen before Android finishes booting; the worker waits rather
+# Enabling can happen before Android finishes booting. The worker waits rather
 # than failing, and watches the markers while it waits.
 while [ "$(getprop sys.boot_completed 2>/dev/null)" != 1 ]; do
   [ -f "$MODDIR/disable" ] && { cleanup; exit 0; }
@@ -48,7 +48,7 @@ fi
 backoff=5
 
 while [ ! -f "$MODDIR/disable" ] && [ ! -f "$MODDIR/remove" ]; do
-  # Action reads the log, so keep one rotation; rotate between daemon runs, not
+  # Action reads the log, so keep one rotation. Rotate between daemon runs, not
   # while lhsyncd still has the file open.
   if [ -f "$LOG" ] && [ "$(wc -c <"$LOG" 2>/dev/null || echo 0)" -gt 262144 ]; then
     mv -f "$LOG" "$LOG.old" 2>/dev/null || true

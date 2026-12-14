@@ -41,8 +41,8 @@ case "$MODE" in
   *) fail "expected on, off or status" ;;
 esac
 
-# status may still report a damaged install; on refuses to run with altered
-# payloads, off warns and restores anyway.
+# status may still report a damaged install. on refuses to run with altered
+# payloads. off warns and restores anyway.
 if [ "$MODE" != status ]; then
   if ! (cd "$MODDIR" && sha256sum -c SHA256SUMS) >/dev/null 2>&1; then
     [ "$MODE" = on ] && fail "module checksum failure"

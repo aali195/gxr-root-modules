@@ -1,7 +1,7 @@
 """Validate the checked-in arm64 payloads for gxr_questlhsync.
 
 QuestLHSync produces `lhsyncd` and `lhsight-gxr` with
-`python magisk/build_module.py galaxy_xr`; the resulting binaries are committed
+`python magisk/build_module.py galaxy_xr`. The resulting binaries are committed
 under `module/bin/`. This hook runs after the module source is staged and
 verifies the payloads before packaging.
 
@@ -32,17 +32,17 @@ def is_arm64_elf(data: bytes) -> bool:
 def main() -> int:
     stage = Path(os.environ.get("GXR_STAGE_DIR", ""))
     if not stage.is_dir():
-        print("build.py: GXR_STAGE_DIR is not set; run through python -m tools.build", file=sys.stderr)
+        print("build.py: GXR_STAGE_DIR is not set. Run through python -m tools.build", file=sys.stderr)
         return 1
 
     daemon = stage / "bin" / "lhsyncd"
     if not daemon.is_file():
-        print(f"build.py: missing {daemon}; commit the QuestLHSync build under module/bin/", file=sys.stderr)
+        print(f"build.py: missing {daemon}. Commit the QuestLHSync build under module/bin/", file=sys.stderr)
         return 1
     # The daemon, not the reader, is what looks up lhsight-gxr.
     daemon_data = daemon.read_bytes()
     # common.sh repeats galaxy_xr.c's CAL_FIRMWARE to warn about an untested
-    # build. The string is in the binary; catch the two drifting apart here.
+    # build. The string is in the binary. Catch the two drifting apart here.
     common = (stage / "common.sh").read_text(encoding="utf-8")
     firmware = re.search(r"^CAL_FIRMWARE=(\S+)\s*$", common, re.MULTILINE)
     if firmware is None:
@@ -50,14 +50,14 @@ def main() -> int:
         return 1
     if firmware.group(1).encode("ascii") not in daemon_data:
         print(
-            f"build.py: CAL_FIRMWARE={firmware.group(1)} is not in lhsyncd; update common.sh and galaxy_xr.c together",
+            f"build.py: CAL_FIRMWARE={firmware.group(1)} is not in lhsyncd. Update common.sh and galaxy_xr.c together",
             file=sys.stderr,
         )
         return 1
     for name in PAYLOADS:
         source = stage / "bin" / name
         if not source.is_file():
-            print(f"build.py: missing {source}; commit the QuestLHSync build under module/bin/", file=sys.stderr)
+            print(f"build.py: missing {source}. Commit the QuestLHSync build under module/bin/", file=sys.stderr)
             return 1
         data = source.read_bytes()
         if not is_arm64_elf(data):

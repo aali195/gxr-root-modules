@@ -10,7 +10,7 @@ LOG=$STATE/service.log
 PIDFILE=$STATE/service.pid
 LOCK=$STATE/start.lock
 # lhsight-gxr runs from here because /data/local/tmp is the linker namespace
-# that can load the vendor camera library; see galaxy_xr.c's install_reader.
+# that can load the vendor camera library. See galaxy_xr.c's install_reader.
 TMP=${TMP:-/data/local/tmp/questlhsync}
 # galaxy_xr.c's CAL_FIRMWARE. Keep in sync. This is a status note only: a new
 # firmware is allowed to run and report whether the live calibration is on.
@@ -77,7 +77,7 @@ start_worker() {
   [ -n "$p" ] && return 0
 
   # Serialize starts. The supervisor removes the lock once it has written its
-  # pid; a lock left by a start that died is cleared after a grace period.
+  # pid. A lock left by a start that died is cleared after a grace period.
   if ! mkdir "$LOCK" 2>/dev/null; then
     i=0
     while [ "$i" -lt 5 ]; do

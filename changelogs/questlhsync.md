@@ -2,8 +2,8 @@
 
 ## 1.30.1
 
-- Repackaged with the maintained-by author and updated module description.
-- Documentation cleanup; no runtime behavior changes from 1.30.0.
+- Repackaged with the maintained-by author field and an updated module description.
+- Documentation cleanup. No runtime behavior changes from 1.30.0.
 
 ## 1.30.0
 
@@ -27,5 +27,5 @@
 - The supervisor watches the `disable` marker and restores on its own.
 - Firmware is advisory: an untested build starts and logs that the live
   calibration is off.
-- The payloads live in `bin/` and are checked in; `META-INF/` and the Magisk
+- The payloads live in `bin/` and are checked in. `META-INF/` and the Magisk
   installer script are not part of this package.
