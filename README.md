@@ -25,6 +25,7 @@ anything automatically.
 <!-- modules:start -->
 | Module | Channel | Version | Description |
 | --- | --- | --- | --- |
+| [Auto Headtracking Mode](modules/headtracking-auto/README.md) | stable | 0.1.0 | Switches Galaxy XR to HMD fallback (head direction + touchpad, no hand or controller tracking) for selected apps and restores the previous input pointer when the app closes. For lighthouse PCVR. KernelSU-GXR. SM-I610. Installs disabled. Action reports state. |
 | [QuestLHSync for Galaxy XR](modules/questlhsync/README.md) | experimental | 1.30.1 | Galaxy XR tracking cameras to the QuestLHSync SteamVR driver: lhsight-gxr is a QVR camera client of its own (no Frida), with this unit's factory OpenPX calibration, serving bright-spot positions on the local network (TCP 47280, discovery UDP 47281). KernelSU-GXR; SM-I610. Installs disabled; Action reports state. My personal, stricter version of the original module. |
 <!-- modules:end -->
 

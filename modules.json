@@ -1,5 +1,12 @@
 {
   "schemaVersion": 1,
   "name": "GXR Root Modules",
-  "modules": []
+  "modules": [
+    {
+      "id": "gxr_headtracking_auto",
+      "name": "Auto Headtracking Mode",
+      "description": "Switches Galaxy XR to HMD fallback (head direction + touchpad, no hand or controller tracking) for selected apps and restores the previous input pointer when the app closes. For lighthouse PCVR. KernelSU-GXR. SM-I610. Installs disabled. Action reports state.",
+      "updateJson": "https://raw.githubusercontent.com/aali195/gxr-root-modules/main/updates/headtracking-auto.json"
+    }
+  ]
 }

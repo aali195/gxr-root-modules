@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Headtracking Mode</title>
+<style>
+ body{font-family:sans-serif;background:#111;color:#eee;margin:16px;line-height:1.4}
+ .topbar{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+ .topbar h2{margin:0}
+ button.back{background:#333;margin:0;padding:6px 10px;font-size:14px}
+ .sub{color:#888;font-size:13px;margin:0 0 14px}
+ .card{background:#1d1d1d;border-radius:10px;padding:12px;margin-bottom:12px}
+ button{background:#2b6ef2;color:#fff;border:0;border-radius:6px;padding:8px 14px;margin:4px 4px 4px 0;font-size:15px}
+ button.sel{background:#1aa35a}
+ button.ghost{background:#333}
+ input,textarea{background:#000;color:#eee;border:1px solid #444;border-radius:6px;padding:7px;font-size:15px;width:100%;box-sizing:border-box}
+ textarea{min-height:64px;resize:vertical;font-family:monospace}
+ label{display:block;margin:8px 0 4px;color:#aaa;font-size:13px}
+ .presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+ .presets button{margin:0}
+ pre{white-space:pre-wrap;font-size:13px;margin:0}
+ .hint{color:#888;font-size:12px;margin-top:8px}
+ .hint.bad{color:#f06a6a}
+ .warn{color:#f0b35a}
+ .row{display:flex;gap:8px;margin-top:8px}
+ .row input{flex:1}
+ .row button{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="back" id="back" type="button" title="Back">&lsaquo; Back</button>
+  <h2>Auto Headtracking Mode</h2>
+</div>
+<p class="sub">HMD fallback while the selected apps are in the foreground.</p>
+
+<div class="card"><pre id="status">loading...</pre></div>
+
+<div class="card">
+  <div>Apps</div>
+  <div id="presets" class="presets"></div>
+  <label>Selected apps</label>
+  <textarea id="apps"></textarea>
+  <label>Add a custom package</label>
+  <div class="row">
+    <input id="newpkg" list="pkglist" placeholder="com.example.streamer">
+    <button class="ghost" id="addpkg">Add</button>
+  </div>
+  <datalist id="pkglist"></datalist>
+  <div id="apphint" class="hint">Changes are not applied until you press Apply.</div>
+</div>
+
+<div class="card">
+  <label>Safety tick (seconds, 5 to 300)</label>
+  <input id="tick" type="number" min="5" max="300">
+  <div class="hint">The tick only catches missed events. App transitions are event-driven.</div>
+</div>
+
+<div class="card">
+  <button id="apply">Apply</button>
+  <button class="ghost" id="refresh">Refresh</button>
+  <div id="hint" class="hint"></div>
+</div>
+
+<div class="card">
+  <div class="warn">HMD fallback stops hand and GXR controller tracking while the selected app is open. Use it only when the controllers are supplied by SteamVR or another source. Action off returns the previous pointer.</div>
+</div>
+
+<div class="card"><pre id="log"></pre></div>
+
+<script>
+const SH='/data/adb/modules/gxr_headtracking_auto/headtracking.sh';
+const PRESETS=[
+  {label:'Steam Link', glob:'com.valvesoftware.steamlinkvr*'},
+  {label:'Virtual Desktop', glob:'virtualdesktop.android*'},
+  {label:'Chronolink', glob:'dev.chronolink.client*'}
+];
+const appsEl=()=>document.getElementById('apps');
+const tickEl=()=>document.getElementById('tick');
+let n=0;
+let dirty=false;
+let savedTick='';
+let applying=false;
+let refreshing=false;
+
+function exec(cmd){return new Promise(r=>{const cb='cb_'+(n++)+'_'+Date.now();
+  window[cb]=(code,out,err)=>{delete window[cb];r({code,out,err});};
+  try{ksu.exec(cmd,'{}',cb);}catch(e){r({code:-1,out:'',err:String(e)});}});}
+const q=s=>"'"+String(s).replace(/'/g,'')+"'";
+const failed=r=>!((r.code===0||r.code==='0') && !/error|unsupported|must|failed|cannot|disabled/i.test((r.out||'')+(r.err||'')));
+function parts(){return appsEl().value.split(/\s+/).filter(Boolean);}
+function hasGlob(g){return parts().includes(g);}
+function normalize(s){return String(s||'').trim().replace(/\s+/g,' ');}
+function setAppHint(t,bad){const e=document.getElementById('apphint');e.textContent=t;e.classList.toggle('bad',!!bad);}
+function setHint(t,bad){const e=document.getElementById('hint');e.textContent=t;e.classList.toggle('bad',!!bad);}
+function syncPresets(){
+  document.querySelectorAll('[data-glob]').forEach(b=>b.classList.toggle('sel',hasGlob(b.dataset.glob)));
+}
+function markDirty(){
+  dirty=true;
+  setAppHint('Unsaved changes. Press Apply.');
+  setHint('');
+}
+function buildPresets(){
+  const box=document.getElementById('presets');
+  PRESETS.forEach(p=>{
+    const b=document.createElement('button');b.type='button';b.dataset.glob=p.glob;
+    b.textContent=p.label;b.title=p.glob;b.onclick=()=>toggleGlob(p.glob);
+    box.appendChild(b);
+  });
+}
+function toggleGlob(g){
+  const p=parts();
+  const i=p.indexOf(g);
+  if(i>=0)p.splice(i,1);else p.push(g);
+  appsEl().value=p.join(' ');
+  syncPresets();
+  markDirty();
+}
+function parseCfg(txt){
+  const o={};
+  txt.split('\n').forEach(l=>{
+    let m=l.match(/^APPS="?(.*?)"?$/);if(m)o.APPS=m[1];
+    m=l.match(/^TICK=(\d+)$/);if(m)o.TICK=m[1];
+  });
+  return o;
+}
+async function refresh(){
+  if(document.hidden||refreshing)return;
+  refreshing=true;
+  try{
+    const s=await exec(SH+' status');
+    document.getElementById('status').textContent=(s.out||s.err||'').trim();
+    if(!dirty){
+      const g=await exec(SH+' get');
+      const c=parseCfg(g.out||'');
+      if(document.activeElement!==appsEl()) appsEl().value=c.APPS||'';
+      if(document.activeElement!==tickEl()) tickEl().value=c.TICK||'15';
+      savedTick=String(c.TICK||'15');
+      syncPresets();
+    }
+    const l=await exec(SH+' log');
+    document.getElementById('log').textContent=(l.out||'').trim();
+  }finally{
+    refreshing=false;
+  }
+}
+async function loadPackages(){
+  const r=await exec(SH+' apps');
+  const list=document.getElementById('pkglist');
+  list.innerHTML='';
+  (r.out||'').split('\n').filter(Boolean).forEach(p=>{
+    const o=document.createElement('option');o.value=p;list.appendChild(o);
+  });
+}
+async function applyAll(){
+  if(applying)return;
+  applying=true;
+  const btn=document.getElementById('apply');
+  btn.disabled=true;
+  try{
+    const v=normalize(appsEl().value);
+    if(!v){setAppHint('Add at least one app or glob.',true);return;}
+    const t=tickEl().value.trim();
+    if(!/^\d+$/.test(t)||Number(t)<5||Number(t)>300){setHint('Tick must be an integer from 5 to 300.',true);return;}
+    setHint('Applying...');
+    const r1=await exec(SH+' set APPS '+q(v));
+    if(failed(r1)){setAppHint('Apply failed: '+((r1.out||'')+(r1.err||'')).trim(),true);return;}
+    const r2=await exec(SH+' set TICK '+q(t));
+    if(failed(r2)){setHint('Tick save failed: '+((r2.out||'')+(r2.err||'')).trim(),true);return;}
+    const tickChanged=String(t)!==String(savedTick);
+    const r3=tickChanged ? await exec(SH+' restart') : await exec(SH+' reload');
+    if(failed(r3)){setHint((tickChanged?'Restart failed: ':'Reload failed: ')+((r3.out||'')+(r3.err||'')).trim(),true);return;}
+    dirty=false;
+    savedTick=String(t);
+    setAppHint('Applied.');
+    setHint(tickChanged?'Applied and restarted for the new tick.':'Applied; the daemon is up to date.');
+    setTimeout(refresh,2500);
+  }finally{
+    applying=false;
+    btn.disabled=false;
+  }
+}
+document.getElementById('back').onclick=()=>{
+  try{
+    if(window.ksu && typeof window.ksu.exit==='function'){window.ksu.exit();return;}
+  }catch(e){}
+  try{history.back();}catch(e){}
+};
+document.getElementById('apps').addEventListener('input',()=>{syncPresets();markDirty();});
+document.getElementById('tick').addEventListener('input',markDirty);
+document.getElementById('addpkg').onclick=()=>{
+  const v=document.getElementById('newpkg').value.trim();
+  if(!v)return;
+  const p=parts();
+  if(!p.includes(v))p.push(v);
+  appsEl().value=p.join(' ');
+  document.getElementById('newpkg').value='';
+  syncPresets();
+  markDirty();
+};
+document.getElementById('refresh').onclick=refresh;
+document.getElementById('apply').onclick=applyAll;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+buildPresets();
+loadPackages();
+refresh();
+setInterval(refresh,15000);
+</script>
+</body>
+</html>
