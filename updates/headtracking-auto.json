@@ -1,7 +1,7 @@
 {
-  "version": "0.1.0",
-  "versionCode": 10000,
-  "zipUrl": "https://github.com/aali195/gxr-root-modules/releases/download/headtracking-auto/v0.1.0/gxr-headtracking-auto-0.1.0-auto.zip",
+  "version": "0.1.1",
+  "versionCode": 10001,
+  "zipUrl": "https://github.com/aali195/gxr-root-modules/releases/download/headtracking-auto/v0.1.1/gxr-headtracking-auto-0.1.1-auto.zip",
   "changelog": "https://raw.githubusercontent.com/aali195/gxr-root-modules/main/changelogs/headtracking-auto.md",
-  "sha256": "f3798393a2c40fecc8cf99bb3cf3f8b35110f05f3fd3833e60ef538e6843adbe"
+  "sha256": "497c80f3273de9a4534d8088dbcf12d6086a25bafb52d6d381e903b22d553408"
 }
