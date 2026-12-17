@@ -1,0 +1,7 @@
+id=gxr_wifi_cycle
+name=Auto Wi-Fi Cycle
+version=0.1.0
+versionCode=10000
+author=Boiler
+description=Cycles Galaxy XR Wi-Fi off and on once when selected apps open, to recover from a low-speed or unstable link. Keeps the session when an app moves to the background. SM-I610. Installs disabled. Action reports state.
+updateJson=https://raw.githubusercontent.com/aali195/gxr-root-modules/main/updates/wifi-cycle.json
