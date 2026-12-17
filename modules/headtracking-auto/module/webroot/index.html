@@ -54,7 +54,7 @@
 <div class="card">
   <label>Safety tick (seconds, 5 to 300)</label>
   <input id="tick" type="number" min="5" max="300">
-  <div class="hint">The tick only catches missed events. App transitions are event-driven.</div>
+  <div class="hint">The tick checks worker health, config edits, log size and missed events. App transitions are event-driven.</div>
 </div>
 
 <div class="card">
@@ -136,8 +136,8 @@ async function refresh(){
       const g=await exec(SH+' get');
       const c=parseCfg(g.out||'');
       if(document.activeElement!==appsEl()) appsEl().value=c.APPS||'';
-      if(document.activeElement!==tickEl()) tickEl().value=c.TICK||'15';
-      savedTick=String(c.TICK||'15');
+      if(document.activeElement!==tickEl()) tickEl().value=c.TICK||'30';
+      savedTick=String(c.TICK||'30');
       syncPresets();
     }
     const l=await exec(SH+' log');

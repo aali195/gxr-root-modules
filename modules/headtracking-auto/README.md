@@ -53,8 +53,9 @@ A filtered `logcat -b events` reader wakes the daemon when a selected app comes 
 the foreground. The daemon confirms the app with `dumpsys activity activities`
 before applying fallback. It restores when the app finishes, its process dies, or
 the app is removed from the list. Pause and stop events do not restore, so the
-system menu does not toggle tracking. A 15 s tick catches a missed event or a
-dead process. Normal transitions are event-driven.
+system menu does not toggle tracking. A 30 s tick checks worker health, catches
+a missed event or a dead process, picks up direct config edits and trims the
+log. Normal transitions are event-driven.
 
 If you change the pointer yourself during a session, the module leaves that
 session alone. Relaunch the app to apply fallback again.
@@ -71,7 +72,7 @@ CLI, as root:
 su -c /data/adb/modules/gxr_headtracking_auto/headtracking.sh status
 su -c /data/adb/modules/gxr_headtracking_auto/headtracking.sh apps
 su -c /data/adb/modules/gxr_headtracking_auto/headtracking.sh set APPS "com.valvesoftware.steamlinkvr* virtualdesktop.android*"
-su -c /data/adb/modules/gxr_headtracking_auto/headtracking.sh set TICK 15
+su -c /data/adb/modules/gxr_headtracking_auto/headtracking.sh set TICK 30
 su -c /data/adb/modules/gxr_headtracking_auto/headtracking.sh reload
 su -c /data/adb/modules/gxr_headtracking_auto/headtracking.sh restart
 ```
@@ -85,11 +86,11 @@ The config is `/data/adb/headtracking-auto/config.conf`:
 
 ```ini
 APPS="dev.chronolink.client*"
-TICK=15
+TICK=30
 ```
 
-`APPS` accepts package names and `*` globs, separated by spaces. The tick range
-is 5 to 300 seconds.
+`APPS` accepts package names and `*` globs, separated by spaces. The default
+tick is 30 seconds and the tick range is 5 to 300 seconds.
 
 ## Recovery
 
@@ -119,10 +120,16 @@ target. If `daemon=stopped`, use Action `on` or WebUI Apply. The log is
 
 ## Cost
 
-In a 60 s idle sample the supervisor, logcat reader and ticker used 2 to 5
-scheduler ticks depending on the app count, about 0.03 to 0.08% of one core. Tick
-checks add a few milliseconds. A foreground change adds one `dumpsys activity`
-query.
+The worker uses one supervisor shell, one filtered `logcat -b events` reader,
+one ticker process and its sleep child. There is no polling loop. In a 68.5 s
+awake idle sample on the Home screen with light wake activity, the default 30 s
+tick and Chronolink not running, the worker tree used 22 CPU ticks (about
+0.22 s, 0.32% of one core) including reaped child commands. The sample excludes
+the extra tick-time `pgrep` and `dumpsys` work that runs while Chronolink is
+alive in the background.
+
+Config and log-size checks run on the tick path, and the ticker sleep child is
+stopped with the worker.
 
 Suspending hand tracking removes the hand camera stream, the hand services and
 worker threads, the NPU/DSP inference, about 70 MB RSS, roughly 17% of one core,

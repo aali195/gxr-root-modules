@@ -61,7 +61,11 @@ start_logcat() {
 start_ticker() {
   (
     while :; do
-      sleep "$TICK"
+      # Track the sleep child so cleanup can stop it before the next tick.
+      sleep "$TICK" &
+      _sleep=$!
+      printf '%s\n' "$_sleep" >"$STATE/tick-sleep.pid" 2>/dev/null || true
+      wait "$_sleep" 2>/dev/null || true
       kill -0 "$SUPERVISOR_PID" 2>/dev/null || exit 0
       printf 'tick\n' >"$FIFO" 2>/dev/null
     done
@@ -77,9 +81,11 @@ cleanup() {
   # cannot stall the exit.
   [ -n "$LOGCAT_PID" ] && kill_verified "$LOGCAT_PID" logcat
   [ -n "$TICK_PID" ] && kill_verified "$TICK_PID" ticker
+  _tsp=$(cat "$STATE/tick-sleep.pid" 2>/dev/null || true)
+  [ -n "$_tsp" ] && kill_verified "$_tsp" sleep
   exec 3<&- 2>/dev/null || true
   exec 9>&- 2>/dev/null || true
-  rm -f "$FIFO" "$PIDFILE" "$STATE/logcat.pid" "$STATE/tick.pid" 2>/dev/null || true
+  rm -f "$FIFO" "$PIDFILE" "$STATE/logcat.pid" "$STATE/tick.pid" "$STATE/tick-sleep.pid" 2>/dev/null || true
   exit 0
 }
 trap cleanup TERM INT HUP
@@ -97,6 +103,23 @@ exec 3<"$FIFO" 2>/dev/null || {
   rm -f "$PIDFILE"
   rm -rf "$STATE"
   exit 1
+}
+
+check_conf() {
+  _m=$(stat -c '%Y.%s' "$CONF" 2>/dev/null || true)
+  if [ "$_m" != "$CONF_M" ]; then
+    CONF_M=$_m
+    load_conf
+    say "config reloaded: APPS=$APPS TICK=$TICK"
+  fi
+}
+
+trim_log() {
+  _size=$(stat -c %s "$LOG" 2>/dev/null || echo 0)
+  if [ "$_size" -gt 131072 ]; then
+    : >"$LOG"
+  fi
+  return 0
 }
 
 reconcile() {
@@ -221,15 +244,13 @@ start_logcat
 start_ticker
 
 while IFS= read -r _line <&3; do
-  _m=$(stat -c '%Y.%s' "$CONF" 2>/dev/null || true)
-  if [ "$_m" != "$CONF_M" ]; then
-    CONF_M=$_m
-    load_conf
-    say "config reloaded: APPS=$APPS TICK=$TICK"
-  fi
   case "$_line" in
     quit) cleanup ;;
-    tick) reconcile tick ;;
+    tick)
+      check_conf
+      trim_log
+      reconcile tick
+      ;;
     *) handle_event "$_line" ;;
   esac
   if [ -n "$LOGCAT_PID" ] && ! kill -0 "$LOGCAT_PID" 2>/dev/null; then
@@ -240,7 +261,6 @@ while IFS= read -r _line <&3; do
     say "ticker died; restarting"
     start_ticker
   fi
-  [ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt 131072 ] && : >"$LOG"
 done
 
 cleanup

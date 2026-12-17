@@ -1,5 +1,14 @@
 # Auto Headtracking Mode
 
+## 0.1.1
+
+- Changed the default safety tick from 15 to 30 seconds.
+- Config mtime and log size checks now run on the tick instead of every logcat
+  line.
+- The ticker sleep child is tracked and stopped with the worker.
+- Updated the WebUI safety tick hint to match the current tick checks.
+- Refreshed the cost section with a fresh idle measurement.
+
 ## 0.1.0
 
 - First release for SM-I610 and `I610UEU2AZF3`.

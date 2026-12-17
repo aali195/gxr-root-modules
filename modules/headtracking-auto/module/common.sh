@@ -36,7 +36,7 @@ CONF=$DATA/config.conf
 OWNED=$DATA/owned.state
 
 FALLBACK_POINTER=7
-DEFAULT_TICK=15
+DEFAULT_TICK=30
 MAX_TICK=300
 TESTED_FIRMWARE=I610UEU2AZF3
 DEFAULT_APPS="dev.chronolink.client*"
@@ -357,6 +357,11 @@ kill_verified() {
         *"$SUP_PAT"*) kill -9 "$_pid" 2>/dev/null || true ;;
       esac
       ;;
+    sleep)
+      case "$_cmd" in
+        sleep*) kill -9 "$_pid" 2>/dev/null || true ;;
+      esac
+      ;;
   esac
   return 0
 }
@@ -457,12 +462,13 @@ stop_worker() {
       [ -d "/proc/$_p" ] && kill -KILL "$_p" 2>/dev/null || true
     fi
   fi
-  for _f in "$STATE/logcat.pid" "$STATE/tick.pid"; do
+  for _f in "$STATE/logcat.pid" "$STATE/tick.pid" "$STATE/tick-sleep.pid"; do
     [ -f "$_f" ] || continue
     _q=$(cat "$_f" 2>/dev/null || true)
     case "$_f" in
       */logcat.pid) kill_verified "$_q" logcat ;;
       */tick.pid) kill_verified "$_q" ticker ;;
+      */tick-sleep.pid) kill_verified "$_q" sleep ;;
     esac
   done
   pkill -f "$SUP_PAT" 2>/dev/null || true
